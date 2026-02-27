@@ -1,0 +1,81 @@
+{% extends 'store/layouts/main.html' %}
+{% block content %}
+
+<div class="py-2 bg-secondary">
+    <div class="container">
+        <a class="text-white" href="{% url 'home' %}">Home /</a>
+        <a class="text-white" href="{% url 'cart' %}">Cart</a>
+    </div>
+</div>
+
+<div class="py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="card shadow-sm">
+                    <div class="card-body p-2">
+
+                        {% if cart %}
+                            {% for item in cart %}
+                            <div class="row align-items-center product_data mb-2 border rounded py-4">
+
+                                <div class="col-md-2 text-center">
+                                    <img src="{{ item.product.product_image.url }}"
+                                         height="90px"
+                                         alt="img"
+                                         class="img-fluid">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <h6 class="mb-0">{{ item.product.name }}</h6>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <h6 class="fw-bold text-success mb-0">
+                                        ₹ {{ item.product.selling_price }}
+                                    </h6>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <input type="hidden" class="prod_id" value="{{ item.product.id }}">
+                                    {% csrf_token %}
+
+                                    {% if item.product.quantity >= item.product_qty %}
+                                        <label class="small mb-1">Quantity</label>
+                                        <div class="input-group text-center" style="width:120px;">
+                                            <button class="btn btn-outline-secondary btn-sm update-cart-btn decrement-btn">-</button>
+                                            <input type="number"
+                                                   class="form-control form-control-sm qty-input text-center"
+                                                   value="{{ item.product_qty }}"
+                                                   min="1" max="{{ item.product.quantity }}">
+                                            <button class="btn btn-outline-secondary btn-sm update-cart-btn increment-btn">+</button>
+                                        </div>
+                                    {% else %}
+                                        <h6 class="text-danger small">Out of stock</h6>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-2 text-center">
+                                    <button class="btn btn-danger btn-sm delete-cart-item">
+                                        <i class="fa fa-trash"></i> Remove
+                                    </button>
+                                    <a href="{%   url 'checkout' %}"class="btn btn-outline-success"><i class="fa fa-shopping-cart"></i>checkout</a>
+                                </div>
+
+                            </div>
+                            {% endfor %}
+
+                        {% else %}
+                            <h6 class="text-center text-muted">Your cart is empty</h6>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
